@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charada na testa</title>
+<meta name="description" content="Jogo de charada para jogar com os amigos usando um celular só: modos Todos, Duelo e Na testa.">
+<meta name="theme-color" content="#ffd02e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffd02e;--ink:#1f1147;--vio:#5a2ee5;--pink:#ff3d77;--ok:#0b9b57;--paper:#fffdf5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,11vw,52px)}h2{font-size:30px}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+.go{width:100%;min-height:60px;background:var(--pink);color:#1f1147;font:400 24px "Lilita One",sans-serif;box-shadow:0 5px 0 #b81c4e}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b81c4e}
+.sub{background:transparent;text-decoration:underline;font-weight:600;padding:0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:620px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+.art{display:block;width:100%;max-height:300px}
+.top{padding:20px 20px 0}
+.panel{background:var(--paper);border-radius:28px 28px 0 0;padding:24px 20px 32px;display:grid;gap:22px;flex:1;align-content:start}
+.team{display:flex;gap:8px;margin-top:8px}
+.team input{flex:1;height:48px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;background:#fff;font-weight:600}
+.team button{width:48px;background:#ece5ff;font-size:22px}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;background:#ece5ff;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--vio);color:#fff}
+.lab{font-weight:700;font-size:18px}
+.add{background:#ece5ff;font-weight:700;margin-top:8px;width:100%}
+</style>
+<main id="app"></main>
+
+<style>
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.themes button{min-height:84px;padding:12px;text-align:left;color:#1f1147;display:flex;flex-direction:column;justify-content:space-between;border-radius:18px}
+.themes b{font:400 20px/1.05 "Lilita One",sans-serif}.themes span{font-size:13px;font-weight:600}
+.themes .mix{grid-column:1/-1;background:var(--ink);color:#fff}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:700}
+.bar i{grid-column:1/-1;display:block;height:20px;border-radius:10px;background:#ece5ff;overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c);border-radius:10px}
+.bar span{overflow-wrap:anywhere}
+.words{display:grid;gap:8px}
+.words button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;background:#f0edf7;text-align:left;font-weight:600}
+.words button.y{background:#c9f5dc}
+.words small{font-size:14px;flex:none}
+textarea{width:100%;min-height:130px;border:2px solid var(--ink);border-radius:14px;padding:12px;background:#fff;font-size:16px}
+ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.hero{padding:36px 20px 28px;display:grid;gap:8px}
+.hero .big{font-size:clamp(44px,14vw,72px);overflow-wrap:anywhere}
+.back{justify-self:start;background:var(--ink);color:#fff;font-weight:700;padding:0 18px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:700}
+select{width:100%;height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:0 10px}
+.duel{flex:1;display:grid;grid-template-rows:1fr 1fr auto;min-height:100vh;min-height:100dvh}
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:16px 20px 20px;background:var(--vio);color:#fff}
+.side+.side{background:#ff6f9a;color:var(--ink)}
+.side div{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:20px}.side div span{overflow-wrap:anywhere}
+.side .big{font-size:clamp(36px,11vw,60px);text-align:center}
+.side .two{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.side button{min-height:56px;font-weight:700;background:#fff;color:var(--ink);overflow-wrap:anywhere;padding:4px 12px}.side button+button{background:#0003;color:inherit}
+.foot{display:flex;gap:8px;padding:10px 16px;background:var(--sun)}.foot button{flex:1;background:var(--ink);color:#fff;font-weight:700}.foot button:disabled{opacity:.4}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+.row button{min-height:68px;font-weight:700;padding:8px 14px}
+.hold{background:var(--vio);color:#fff;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-wrap:anywhere}
+.hold b{display:block;font:400 24px/1.1 "Lilita One",sans-serif}.hold span{font-size:14px;font-weight:400}
+.gotit{background:#ece5ff}.row.y .gotit{background:#c9f5dc}.row.y .hold{background:#4b3d78}
+#pop{position:fixed;inset:0;z-index:9;background:#1f1147e6;display:grid;place-items:center;padding:24px;pointer-events:none}
+#pop>div{width:100%;max-width:440px;background:var(--pink);border-radius:28px;padding:28px 20px 32px;text-align:center;display:grid;gap:14px;font-weight:700;color:var(--ink)}
+#pop .big{font-size:clamp(38px,12vw,60px)}
+#play{position:fixed;left:0;top:0;z-index:5;background:var(--vio);color:#fff;transform-origin:0 0;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}#play button{touch-action:none}
+#play.ok{background:#0a8a4d}#play.no{background:#c81f50}#play.hurry{background:#b5340f}
+#word{position:absolute;inset:64px 24px 70px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 100px/1 "Lilita One",sans-serif;pointer-events:none}
+.half{position:absolute;top:0;bottom:0;width:50%;background:transparent;border-radius:0;display:flex;align-items:flex-end;padding:0 24px 18px;font-weight:700;font-size:20px;color:#fff}
+.half:focus-visible{outline-offset:-6px;outline-color:#fff}
+#skip{left:0}#hit{right:0;justify-content:flex-end}
+#clock{position:absolute;top:10px;left:0;right:0;text-align:center;font:400 42px/1.1 "Lilita One",sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+#pause,#fim{position:absolute;top:10px;z-index:2;background:#0004;color:#fff;padding:0 16px;font-weight:600}
+#pause{right:14px}#fim{left:14px}
+#over{position:absolute;inset:0;z-index:3;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#over button{padding:0 28px;background:var(--sun);color:var(--ink);font-weight:700}
+</style>
+<div id="pop" hidden><div><span id="popn"></span><div class="big" id="popw"></div><span>Solte para esconder</span></div></div>
+<div id="play" hidden>
+  <button class="half" id="skip">Errou</button><button class="half" id="hit">Acertou</button>
+  <div id="clock" role="timer"></div><div id="word" aria-live="polite"></div>
+  <button id="fim">Encerrar</button><button id="pause">Pausar</button>
+  <div id="over" hidden><div class="big" style="font-size:38px">Jogo pausado</div><button id="resume">Continuar</button><button id="stop">Encerrar a vez</button></div>
+</div>
+
+<script>
+{
+const T=[
+["Animais","#7fdc8c","Capivara|Girafa|Pinguim|Jacaré|Tamanduá|Canguru|Preguiça|Elefante|Galinha|Tubarão|Macaco|Cobra|Coruja|Camelo|Tartaruga|Morcego|Polvo|Pavão|Hipopótamo|Cachorro caramelo|Gato|Barata|Formiga|Mosquito|Urubu|Onça-pintada|Tucano|Arara|Golfinho|Baleia|Cavalo|Vaca|Porco|Bode|Sapo|Lagartixa|Caranguejo|Água-viva|Avestruz|Rinoceronte|Zebra|Leão|Urso polar|Panda|Coelho|Gambá|Ornitorrinco|Pombo"],
+["Filmes e séries","#ff9b6b","Titanic|Tropa de Elite|Cidade de Deus|O Auto da Compadecida|Minha Mãe é uma Peça|Velozes e Furiosos|Harry Potter|Vingadores|Homem-Aranha|Avatar|O Rei Leão|Frozen|Shrek|Toy Story|Procurando Nemo|Jurassic Park|Matrix|Star Wars|O Senhor dos Anéis|Esqueceram de Mim|Crepúsculo|Barbie|Coringa|Pantera Negra|Round 6|La Casa de Papel|Stranger Things|Breaking Bad|Game of Thrones|Friends|The Office|Wandinha|The Walking Dead|Grey's Anatomy|Todo Mundo Odeia o Chris|Chaves|A Grande Família|Ainda Estou Aqui|Central do Brasil|Se Eu Fosse Você|As Branquelas|Click|Rocky|Karatê Kid|Piratas do Caribe|De Volta para o Futuro"],
+["Famosos do Brasil","#ffb3d1","Silvio Santos|Xuxa|Faustão|Ivete Sangalo|Anitta|Neymar|Pelé|Ayrton Senna|Luciano Huck|Ana Maria Braga|Fátima Bernardes|William Bonner|Roberto Carlos|Pabllo Vittar|Ludmilla|Luan Santana|Gusttavo Lima|Wesley Safadão|Zeca Pagodinho|Alcione|Galvão Bueno|Ratinho|Celso Portiolli|Eliana|Rodrigo Faro|Marcos Mion|Tatá Werneck|Paulo Gustavo|Fábio Porchat|Whindersson Nunes|Casimiro|Virginia Fonseca|Gisele Bündchen|Lázaro Ramos|Fernanda Montenegro|Fernanda Torres|Wagner Moura|Rodrigo Santoro|Bruna Marquezine|Sabrina Sato|Gretchen|Inês Brasil|Narcisa|Rebeca Andrade|Marta|Ronaldo Fenômeno"],
+["Famosos do mundo","#8fd3ff","Michael Jackson|Beyoncé|Rihanna|Shakira|Madonna|Lady Gaga|Taylor Swift|Justin Bieber|Bruno Mars|Elvis Presley|Freddie Mercury|Bob Marley|Cristiano Ronaldo|Lionel Messi|Michael Jordan|LeBron James|Usain Bolt|Mike Tyson|Serena Williams|Lewis Hamilton|The Rock|Will Smith|Tom Cruise|Leonardo DiCaprio|Brad Pitt|Angelina Jolie|Johnny Depp|Keanu Reeves|Jackie Chan|Arnold Schwarzenegger|Sylvester Stallone|Jim Carrey|Adam Sandler|Vin Diesel|Zendaya|Oprah Winfrey|Kim Kardashian|Elon Musk|Mark Zuckerberg|Steve Jobs|Albert Einstein|Charlie Chaplin|Marilyn Monroe|Frida Kahlo|Cleópatra|Leonardo da Vinci"],
+["Personagens","#c9b2ff","Batman|Superman|Mulher-Maravilha|Hulk|Homem de Ferro|Thor|Wolverine|Deadpool|Mônica|Cebolinha|Cascão|Magali|Chico Bento|Saci|Cuca|Seu Madruga|Kiko|Dona Florinda|Chapolin|Bob Esponja|Patrick Estrela|Homer Simpson|Scooby-Doo|Pica-Pau|Tom e Jerry|Pernalonga|Popeye|Mickey|Pateta|Cinderela|Branca de Neve|Pinóquio|Peter Pan|Elsa|Burro do Shrek|Minion|Goku|Naruto|Pikachu|Luffy|Darth Vader|Yoda|Gollum|Sherlock Holmes|Drácula|Papai Noel"],
+["Futebol","#6fe0c5","Pelé|Maradona|Ronaldinho Gaúcho|Romário|Zico|Garrincha|Kaká|Cafu|Roberto Carlos|Rogério Ceni|Vinícius Júnior|Mbappé|Haaland|Zidane|Beckham|Messi|Cristiano Ronaldo|Neymar|Gabigol|Marta|Flamengo|Corinthians|Palmeiras|São Paulo|Santos|Vasco|Grêmio|Real Madrid|Barcelona|Maracanã|Juiz|Goleiro|Bandeirinha|Gandula|Técnico|VAR|Pênalti|Impedimento|Escanteio|Cartão vermelho|Gol contra|Bicicleta|Caneta|Chapéu|Frango|Barreira|Carrinho|Torcida organizada|Copa do Mundo|7 a 1"],
+["Comidas","#ffb84d","Coxinha|Pão de queijo|Feijoada|Brigadeiro|Açaí|Pastel|Tapioca|Cuscuz|Acarajé|Moqueca|Churrasco|Farofa|Vatapá|Baião de dois|Carne de sol|Rapadura|Paçoca|Pamonha|Canjica|Beijinho|Pudim|Quindim|Goiabada com queijo|Strogonoff|Lasanha|Pizza|Hambúrguer|Cachorro-quente|Sushi|Taco|Pipoca|Sorvete|Miojo|Ovo frito|Salada|Sopa|Arroz com feijão|Panetone|Rabanada|Caipirinha|Guaraná|Caldo de cana|Água de coco|Café|Jaca|Abacaxi|Melancia|Jabuticaba"],
+["Profissões","#9be7f0","Médico|Dentista|Professor|Bombeiro|Policial|Motorista de ônibus|Motoboy|Garçom|Cozinheiro|Padeiro|Açougueiro|Cabeleireiro|Manicure|Barbeiro|Pedreiro|Eletricista|Encanador|Pintor|Mecânico|Marceneiro|Costureira|Faxineiro|Porteiro|Carteiro|Gari|Piloto de avião|Astronauta|Juiz|Advogado|Contador|Programador|Streamer|Youtuber|Jornalista|Fotógrafo|DJ|Ator|Dançarino|Palhaço|Mágico|Detetive|Veterinário|Agricultor|Pescador|Salva-vidas|Personal trainer|Coveiro|Vendedor de praia"],
+["Objetos","#ffa6a6","Controle remoto|Guarda-chuva|Escova de dentes|Papel higiênico|Ventilador|Geladeira|Liquidificador|Air fryer|Panela de pressão|Chinelo|Óculos|Relógio|Carregador|Fone de ouvido|Teclado|Mouse|Espelho|Travesseiro|Cobertor|Vassoura|Rodo|Balde|Sabonete|Desodorante|Perfume|Secador de cabelo|Alicate de unha|Tesoura|Martelo|Furadeira|Escada|Lâmpada|Vela|Isqueiro|Abridor de garrafa|Garfo|Filtro de barro|Garrafa térmica|Mochila|Carteira|Chave|Bicicleta|Skate|Violão|Pandeiro|Boia|Cadeira de praia|Pau de selfie"],
+["Lugares","#a8e05f","Praia|Academia|Hospital|Escola|Igreja|Shopping|Supermercado|Padaria|Farmácia|Aeroporto|Rodoviária|Metrô lotado|Elevador|Cemitério|Cadeia|Cinema|Circo|Zoológico|Parque de diversões|Estádio|Barbearia|Banco|Motel|Boteco|Balada|Churrascaria|Feira livre|Fazenda|Deserto|Vulcão|Lua|Cristo Redentor|Pão de Açúcar|Cataratas do Iguaçu|Amazônia|Pelourinho|Fernando de Noronha|Avenida Paulista|25 de Março|Torre Eiffel|Estátua da Liberdade|Muralha da China|Pirâmides do Egito|Coliseu|Disney|Las Vegas|Japão|Polo Norte"],
+["Só mímica","#ff9ee0","Dirigir no trânsito|Trocar fralda|Andar de salto alto|Matar barata|Fazer a barba|Passar batom|Tirar selfie|Pescar|Nadar|Surfar|Lutar boxe|Jogar vôlei|Jogar videogame|Tocar bateria|Tocar sanfona|Dançar forró|Dançar balé|Fazer churrasco|Cortar cebola|Virar panqueca|Comer macarrão|Chupar limão|Pegar ônibus lotado|Perder o ônibus|Escorregar no molhado|Tomar banho frio|Tomar injeção|Ir ao dentista|Dormir no sofá|Acordar atrasado|Roncar|Espirrar|Passear com cachorro bravo|Andar a cavalo|Subir escada|Puxar ferro|Pular corda|Soltar pipa|Estourar balão|Trocar pneu|Passar roupa|Lavar louça|Pedir em casamento|Jogar o buquê|Casar|Assistir filme de terror|Pisar no Lego|Desfilar na passarela"],
+["Música","#ffd9a0","Samba|Pagode|Forró|Piseiro|Sertanejo|Funk|Axé|Frevo|Brega|Rock|Rap|Reggae|Ópera|K-pop|Marília Mendonça|Tim Maia|Raul Seixas|Legião Urbana|Mamonas Assassinas|Charlie Brown Jr.|Racionais MC's|Emicida|MC Hariel|Jorge Ben Jor|Caetano Veloso|Gilberto Gil|Rita Lee|Cazuza|Luiz Gonzaga|Calcinha Preta|Calypso|João Gomes|Zé Vaqueiro|É o Tchan|Molejo|Raça Negra|Queen|Beatles|Coldplay|BTS|Violão|Sanfona|Cavaquinho|Triângulo|Berimbau|Maestro|Karaokê|Rock in Rio"],
+["Games","#8fb0ff","Super Mario|Luigi|Princesa Peach|Yoshi|Sonic|Pac-Man|Donkey Kong|Zelda|Pokémon|Minecraft|Creeper|Fortnite|Free Fire|Roblox|Among Us|GTA|CJ|Counter-Strike|Valorant|League of Legends|Teemo|Call of Duty|FIFA|The Sims|Tetris|Candy Crush|Angry Birds|Fruit Ninja|Flappy Bird|Subway Surfers|Street Fighter|Mortal Kombat|Scorpion|Kratos|Lara Croft|Resident Evil|Crash Bandicoot|Mario Kart|Guitar Hero|Just Dance|RuneScape|Campo Minado|Paciência|Xadrez|PlayStation|Xbox|Lan house|Lag"],
+["Brasil raiz","#ffe98a","Festa junina|Quadrilha|Carnaval|Trio elétrico|Amigo secreto|Churrasco na laje|Tiozão do pavê|Sogra|Vizinho barulhento|Carro do ovo|Pamonha de Piracicaba|Jogo do bicho|Mega-Sena|Pix|Boleto|Fiado|Gambiarra|Chinelo da mãe|Simpatia|Mau-olhado|Banho de mangueira|Laje|Puxadinho|Rede|Filtro de barro|Garrafa pet na água|Pote de sorvete com feijão|Novela|Big Brother|Plantão da Globo|Caminhão do Faustão|Porta da Esperança|Orelhão|Horário de verão|Enem|Lombada|Catraca|Marmita|Décimo terceiro|Bloquinho|Pula-pula|Pipa|Bola de gude|Pique-esconde|Dominó na praça|Truco|Chá revelação|Grupo da família"]
+].map(([n,c,w])=>({n,c,w:w.split("|")}));
+const C=["#ff3d77","#5a2ee5","#ff8a00","#009fb7","#0b9b57","#b23ad6"];
+const $=i=>document.getElementById(i),app=$("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const KEY="charada1";
+let S={v:"home",m:4,mode:2,tw:[],gi:0,got:[],rnd:0,open:false,goal:3,live:false,pair:[0,1],dw:["",""],dp:[0,0],hist:[],done:{},teams:[1,2,3,4,5].map(i=>"Jogador "+i),time:0,rounds:0,score:[],queue:[],pos:0,used:[],mine:"",log:[],theme:-1,tie:false};
+const load=d=>{if(d&&Array.isArray(d.teams)){S={...S,...d,open:false};if(d.m!==4){S.m=4;S.mode=2;S.live=false;S.v="home";S.score=[];S.queue=[];if(!(d.m>1))S.time=S.rounds=0;S.teams=S.teams.map(t=>t.replace(/^Time (\d)$/,"Jogador $1"));while(S.teams.length<5)S.teams.push("Jogador "+(S.teams.length+1))}}};
+// A inclinação só existe fora de um quadro (o navegador bloqueia o sensor dentro dele).
+const TILT=window.top===window&&"DeviceOrientationEvent"in window&&matchMedia("(pointer:coarse)").matches;
+const HOW=TILT?"Incline o celular para cima para marcar acerto e para baixo para marcar erro. Volte à posição reta entre uma palavra e outra.":"Deslize o dedo na tela para cima para marcar acerto e para baixo para marcar erro, ou toque nos lados.";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mine=()=>S.mine.split("\n").map(x=>x.trim()).filter(Boolean);
+const name=i=>esc(S.teams[i]);
+const seg=(k,o,u)=>`<div class="seg">${o.map(x=>`<button data-a="set" data-k="${k}" data-x="${x}" aria-pressed="${S[k]===x}">${x?x+u:"Livre"}</button>`).join("")}</div>`;
+const board=()=>{const m=Math.max(1,...S.score);return S.score.map((p,i)=>({p,i})).sort((a,b)=>b.p-a.p).map(({p,i})=>`<div class="bar"><span>${name(i)}</span><span>${p}</span><i style="--w:${p/m*100}%;--c:${C[i%6]}"></i></div>`).join("")};
+const art=`<svg class="art" viewBox="0 0 400 270" role="img" aria-label="Pessoa com o celular na testa mostrando a palavra Capivara">
+<path d="M0 270V150L70 0h60L90 270zM150 270 170 0h60l20 270zM310 270 270 0h60l70 150v120z" fill="#ffdf6b"/>
+<path d="M85 270c5-52 50-72 115-72s110 20 115 72z" fill="#5a2ee5"/><path d="M255 205c35 10 56 30 60 65h-50z" fill="#4420b8"/>
+<path d="M172 175h56v34c-14 18-42 18-56 0z" fill="#a85f38"/>
+<path d="M128 100c0-60 30-82 72-82s72 22 72 82c0 22-8 34-14 40H142c-6-6-14-18-14-40z" fill="#1f1147"/>
+<path d="M140 95h120v42c0 36-26 60-60 60s-60-24-60-60z" fill="#c97a4a"/><path d="M236 95h24v42c0 36-26 60-60 60 30-12 38-50 36-102z" fill="#b0663a"/>
+<circle cx="176" cy="140" r="6" fill="#1f1147"/><circle cx="224" cy="140" r="6" fill="#1f1147"/><path d="M194 143c-5 12-2 15 8 14" fill="none" stroke="#8a4a26" stroke-width="3" stroke-linecap="round"/>
+<path d="M176 166h48c-3 18-13 23-24 23s-21-5-24-23z" fill="#7d1531"/><path d="M180 166h40l-2 7h-36z" fill="#fff"/>
+<path d="M90 262C66 200 66 130 96 92l26 12c-18 40-14 90 8 140z" fill="#c97a4a"/><path d="M310 262c24-62 24-132-6-170l-26 12c18 40 14 90-8 140z" fill="#b0663a"/>
+<rect x="92" y="40" width="216" height="82" rx="14" fill="#1f1147"/><rect x="100" y="47" width="200" height="68" rx="8" fill="#ff3d77"/><path d="M240 47h52a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8h-84z" fill="#ff5f8f"/>
+<text x="200" y="93" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="36" fill="#1f1147">Capivara</text>
+<g fill="#c97a4a"><rect x="84" y="58" width="32" height="13" rx="6.500"/><rect x="84" y="74" width="34" height="13" rx="6.500"/><rect x="84" y="90" width="30" height="13" rx="6.500"/></g><g fill="#b0663a"><rect x="284" y="58" width="32" height="13" rx="6.500"/><rect x="282" y="74" width="34" height="13" rx="6.500"/><rect x="286" y="90" width="30" height="13" rx="6.500"/></g></svg>`;
+const BACK=`<button class="back" data-a="home">‹ Voltar ao início</button>`;
+const themes=a=>{const m=mine();return`<div class="themes"><button class="mix" data-a="${a}" data-x="-1"><b>Surpresa</b><span>Todos os temas misturados</span></button>${T.map((x,i)=>`<button data-a="${a}" data-x="${i}" style="background:${x.c}"><b>${x.n}</b><span>${x.w.length} palavras</span></button>`).join("")}${m.length?`<button data-a="${a}" data-x="99" style="background:#ff8fb0"><b>Tema da turma</b><span>${m.length} ${m.length>1?"palavras":"palavra"}</span></button>`:""}</div>`};
+const V={
+home:()=>`<div class="top"><h1>Charada na testa</h1><p>${S.mode===2?"Uma palavra secreta para cada um. Segure o nome para espiar.":S.mode?"Duas pessoas, duas palavras, a mesa ajudando. Quem adivinha primeiro?":"Celular na testa, amigos dando dicas, um de cada vez."}</p></div>${art}
+<div class="panel">${S.live&&S.score.length?`<button class="go" data-a="cont">Continuar a partida</button>`:""}
+<div><div class="lab">Quem vai jogar</div>${S.teams.map((t,i)=>`<div class="team"><input id="t${i}" data-t="${i}" maxlength="18" aria-label="Nome do jogador ${i+1}" value="${esc(t)}">${S.teams.length>2?`<button data-a="del" data-x="${i}" aria-label="Remover jogador ${i+1}">×</button>`:""}</div>`).join("")}${S.teams.length<16?`<button class="add" data-a="add">Adicionar pessoa</button>`:""}</div>
+<div><div class="lab">Modo de jogo</div><div class="seg">${[[2,"Todos"],[1,"Duelo"],[0,"Na testa"]].map(([x,n])=>`<button data-a="set" data-k="mode" data-x="${x}" aria-pressed="${S.mode===x}">${n}</button>`).join("")}</div></div>
+${S.mode===2?"":S.mode?`<div><div class="lab">Quem ganha o duelo</div><div class="seg">${[[1,"1 ponto"],[3,"3"],[5,"5"],[0,"Livre"]].map(([x,n])=>`<button data-a="set" data-k="goal" data-x="${x}" aria-pressed="${S.goal===x}">${n}</button>`).join("")}</div><p style="margin-top:8px">${S.goal?`Vence quem fizer ${S.goal} ${S.goal>1?"pontos":"ponto"} primeiro.`:"O duelo vai até vocês encerrarem."}</p></div>`:`<div><div class="lab">Tempo de cada vez</div>${seg("time",[0,30,60,120]," s")}</div>
+<div><div class="lab">Rodadas por pessoa</div>${seg("rounds",[0,1,3,5],"")}<p style="margin-top:8px">No livre, a vez dura até tocar em “Encerrar” e a partida segue até vocês cansarem.</p></div>`}
+<button class="go" data-a="new">Começar nova partida</button>
+<div><label class="lab" for="mine">Tema da turma</label><p>Coloque uma palavra por linha: nomes dos amigos, piadas internas, apelidos. Vira um tema no jogo.</p><textarea id="mine" style="margin-top:8px">${esc(S.mine)}</textarea></div>
+<div><div class="lab" style="margin-bottom:8px">Como se joga</div><ol>${S.mode===2?`<li>Cada pessoa recebe uma palavra. Na vez de conferir a sua, ela não olha, e o resto da mesa decide se a palavra é boa ou troca.</li><li>Depois, todas as palavras ficam escondidas.</li><li>Esqueceu a palavra de alguém? Segure o dedo no nome da pessoa. Ao soltar, some.</li><li>Cada um tenta adivinhar a sua com as dicas da mesa. Quem acerta antes ganha mais: com ${S.teams.length} pessoas, o primeiro leva ${S.teams.length} pontos, o segundo ${S.teams.length-1}, e assim por diante.</li>`:S.mode?`<li>O jogo sugere quem enfrenta quem, e dá para trocar.</li><li>Os dois não olham. O celular fica com a mesa, que vê uma palavra para cada um.</li><li>A mesa dá dicas para os dois sem falar as palavras. Cada um tenta adivinhar a sua.</li><li>Quem acertar primeiro ganha 1 ponto, e os dois recebem palavras novas.</li>`:`<li>Quem está na vez põe o celular deitado na testa, com a tela virada para os amigos.</li><li>Os amigos dão dicas sem falar a palavra, parte dela ou tradução. No tema Só mímica, ninguém fala.</li><li>${HOW}</li><li>Cada acerto vale 1 ponto. Cada pessoa soma os próprios pontos, e quem tiver mais vence.</li>`}</ol></div></div>`,
+tpick:()=>`<div class="hero">${BACK}<p><b>Rodada ${S.rnd+1}</b></p><div class="big" style="font-size:40px">Escolham o tema</div><p>Vai sair uma palavra para cada um dos ${S.teams.length} jogadores.</p></div><div class="panel">${themes("deal")}<div class="lab">Placar</div>${board()}${S.rnd?`<button class="add" data-a="end">Encerrar partida e ver quem venceu</button>`:""}</div>`,
+check:()=>`<div class="hero">${BACK}<p><b>Palavra ${S.gi+1} de ${S.teams.length}</b></p>${S.open?`<p>A palavra de ${name(S.gi)} é</p><div class="big">${esc(S.tw[S.gi])}</div>`:`<div class="big">${name(S.gi)}, não olhe!</div><p>O resto da mesa vai ver a palavra e decidir se ela é boa.</p>`}</div><div class="panel">${S.open?`<button class="go" data-a="good">Boa, pode esconder</button><button class="add" data-a="bad">Trocar palavra</button>`:`<button class="go" data-a="see">Mostrar a palavra</button>`}</div>`,
+table:()=>{const n=S.teams.length;return`<div class="hero" style="padding-bottom:20px">${BACK}<div class="big" style="font-size:40px">Valendo!</div><p>Segure o nome para ver a palavra da pessoa. Cuidado para ela não olhar.</p></div><div class="panel" style="gap:10px">${S.teams.map((t,i)=>{const k=S.got.indexOf(i);return`<div class="row${k<0?"":" y"}"><button class="hold" data-h="${i}"><b>${esc(t)}</b><span>Segure para ver</span></button><button class="gotit" data-a="got" data-x="${i}" aria-pressed="${k>=0}" aria-label="${esc(t)} acertou">${k<0?"Acertou":`${k+1}º, +${n-k}`}</button></div>`}).join("")}<p>Marcou errado? Toque de novo para desfazer.</p><button class="go" data-a="tclose">Fechar rodada</button></div>`},
+pair:()=>{const[a,b]=S.pair,n=S.teams.length,d=Object.keys(S.done).length,sel=k=>`<select id="p${k}" data-p="${k}" aria-label="${k?"Segunda":"Primeira"} pessoa">${S.teams.map((t,i)=>`<option value="${i}"${S.pair[k]===i?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+return`<div class="hero">${BACK}<p><b>${S.tie?"Desempate":`${d} de ${n*(n-1)/2} duelos diferentes já feitos`}</b></p><div class="big" style="font-size:40px">Próximo duelo</div><div class="two">${sel(0)}<span>contra</span>${sel(1)}</div><p>Escolham o tema.</p></div>
+<div class="panel">${themes("duel")}<div class="lab">Placar</div>${board()}${Object.keys(S.done).length?`<button class="add" data-a="end">Encerrar partida e ver quem venceu</button>`:""}</div>`},
+hide:()=>`<div class="hero">${BACK}<div class="big">${name(S.pair[0])} e ${name(S.pair[1])}, não olhem!</div><p>Entreguem o celular para a mesa. Só quem vai dar as dicas pode ver a próxima tela.</p></div><div class="panel"><button class="go" data-a="reveal">Mostrar as palavras</button><button class="sub" data-a="pair">Trocar pessoas ou tema</button></div>`,
+duel:()=>`<div class="duel">${[0,1].map(k=>`<section class="side"><div><span>Palavra de ${name(S.pair[k])}</span><span>${S.dp[k]} ${S.dp[k]===1?"pt":"pts"}</span></div><p class="big">${esc(S.dw[k])}</p><div class="two"><button data-a="point" data-x="${k}">${name(S.pair[k])} acertou</button><button data-a="swap" data-x="${k}">Trocar</button></div></section>`).join("")}<div class="foot"><button data-a="undo"${S.hist.length?"":" disabled"}>Desfazer</button><button data-a="dend">Encerrar duelo</button></div></div>`,
+dend:()=>{const[x,y]=S.dp,w=x===y?-1:x>y?0:1;return`<div class="hero">${BACK}<p><b>Fim do duelo</b></p><div class="big">${w<0?"Empate!":name(S.pair[w])+" venceu!"}</div><p>${name(S.pair[0])} ${x} × ${y} ${name(S.pair[1])}</p></div><div class="panel"><button class="go" data-a="nextd">Próximo duelo</button><button class="add" data-a="lastd">Encerrar partida e ver placar</button><button class="sub" data-a="undo2">Marcou errado? Voltar ao duelo</button></div>`},
+turn:()=>{const t=S.queue[S.pos],n=S.teams.length;return`<div class="hero">${BACK}<p><b>${S.tie?"Desempate":`Rodada ${Math.floor(S.pos/n)+1}${S.rounds?" de "+S.rounds:""}`}</b></p><div class="big">${name(t)}</div><p>Escolham o tema. O jogo começa depois de 3 segundos, tempo de pôr o celular na testa. ${HOW}</p></div>
+<div class="panel">${themes("play")}
+<div class="lab">Placar</div>${board()}${S.pos&&!S.tie?`<button class="add" data-a="end">Encerrar partida e ver quem venceu</button>`:""}</div>`},
+review:()=>{const h=S.log.filter(x=>x[1]).length;return`<div class="hero">${BACK}<p><b>${name(S.queue[S.pos])}</b></p><div class="big">${h} ${h===1?"acerto":"acertos"}</div></div>
+<div class="panel">${S.log.length?`<p>Marcou errado? Toque na palavra para corrigir.</p><div class="words">${S.log.map((x,i)=>`<button data-a="flip" data-x="${i}" class="${x[1]?"y":""}" aria-pressed="${!!x[1]}"><span>${esc(x[0])}</span><small>${x[1]?"Acertou":"Errou"}</small></button>`).join("")}</div>`:"<p>Nenhuma palavra desta vez.</p>"}<button class="go" data-a="conf">Confirmar pontos</button></div>`},
+end:()=>{const m=Math.max(...S.score),w=S.score.map((p,i)=>p===m?i:-1).filter(i=>i>=0);return`<div class="hero">${BACK}<p><b>Fim de jogo</b></p><div class="big">${w.length>1?"Empate!":name(w[0])+" venceu!"}</div></div>
+<div class="panel">${board()}${w.length>1?`<button class="go" data-a="tie">${S.mode===2?"Jogar mais uma rodada":"Jogar o desempate"}</button>`:""}<button class="${w.length>1?"add":"go"}" data-a="new">Jogar de novo</button><button class="add" data-a="home">Voltar ao início</button></div>`}};
+const draw=top=>{app.innerHTML=V[S.v]();if(top)scrollTo(0,0);save()};
+const go=v=>{S.v=v;draw(true)};
+
+let ac,lock,tick,left=0,last=0,phase="",cur="",busy=0,sec=-1,armed=false;
+const beep=(f,d=.12,at=0)=>{try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const P=$("play"),W=$("word");
+// Celular em pé: gira a tela do jogo para a palavra ficar deitada na testa.
+const fit=()=>{if(P.hidden)return;const w=innerWidth,h=innerHeight,r=h>w&&matchMedia("(pointer:coarse)").matches;
+P.style.width=(r?h:w)+"px";P.style.height=(r?w:h)+"px";P.style.transform=r?`translateX(${w}px) rotate(90deg)`:"none";
+let s=Math.min(170,(r?w:h)*.5);do W.style.fontSize=s+"px";while((W.scrollWidth>W.clientWidth||W.scrollHeight>W.clientHeight)&&(s-=4)>20)};
+const show=t=>{W.innerHTML="<span></span>";W.firstChild.textContent=t;fit()};
+const pick=()=>{const all=S.theme===99?mine():S.theme<0?[...T.flatMap(x=>x.w),...mine()]:T[S.theme].w;
+let p=all.filter(x=>!S.used.includes(x));if(!p.length){S.used=S.used.filter(x=>!all.includes(x));p=all.filter(x=>x!==cur&&!S.dw.includes(x)&&!S.tw.includes(x));if(!p.length)p=all}
+const w=p[Math.random()*p.length|0];S.used.push(w);return w};
+const next=()=>{cur=pick();show(cur)};
+const play=t=>{S.theme=t;S.log=[];cur="";busy=0;sec=-1;phase="ready";left=3000;last=performance.now();
+try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+if(window.top===window)try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}
+try{navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{})}catch{}
+armed=false;if(TILT){try{const q=DeviceOrientationEvent.requestPermission;if(q)q.call(DeviceOrientationEvent).catch(()=>{})}catch{}}
+P.hidden=false;P.className="";$("over").hidden=true;$("clock").textContent="";show("Na testa!");clearInterval(tick);tick=setInterval(step,60)};
+const step=()=>{const n=performance.now(),d=n-last;last=n;if(phase==="pause")return;left-=d;const s=Math.max(0,Math.ceil(left/1000));
+if(s!==sec){sec=s;$("clock").textContent=s===Infinity?"":s;if(phase==="ready"){if(s)beep(520)}else if(s<=5&&s)beep(880,.08)}
+if(phase==="play"&&!busy)P.className=s<=10?"hurry":"";
+if(left<=0){if(phase==="ready"){phase="play";left=S.time?S.time*1000:Infinity;sec=-1;beep(1040,.3);next()}else finish()}if(phase==="play"&&left===Infinity)$("clock").textContent=S.log.filter(x=>x[1]).length+" pts"};
+const finish=()=>{clearInterval(tick);if(cur&&!busy)S.log.push([cur,0]);clearTimeout(busy);busy=0;phase="";beep(300,.5);beep(220,.7,.2);buzz([200,100,300]);P.hidden=true;
+try{lock?.release();lock=null;document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch{}go("review")};
+const mark=k=>{if(phase!=="play"||busy)return;S.log.push([cur,k]);P.className=k?"ok":"no";show(k?"Acertou!":"Errou!");buzz(k?80:30);if(k){beep(780);beep(1170,.18,.1)}else beep(260,.15);
+busy=setTimeout(()=>{busy=0;P.className="";if(phase==="play")next();else{next();}},450)};
+// 1 = tela para o teto, -1 = tela para o chão, 0 = celular reto na testa.
+if(TILT)addEventListener("deviceorientation",e=>{if(e.beta==null)return;const z=Math.cos(e.beta*Math.PI/180)*Math.cos(e.gamma*Math.PI/180);
+if(Math.abs(z)<.4)armed=true;else if(armed&&phase==="play"&&!busy&&Math.abs(z)>.65){armed=false;mark(z>0?1:0)}});
+let pt=null;P.addEventListener("pointerdown",e=>pt=[e.clientX,e.clientY]);
+P.addEventListener("pointerup",e=>{if(!pt)return;const x=e.clientX-pt[0],y=e.clientY-pt[1];pt=null;const up=P.style.transform==="none"?-y:x,side=P.style.transform==="none"?x:y;if(Math.abs(up)>50&&Math.abs(up)>Math.abs(side))mark(up>0?1:0)});
+let was;const pause=()=>{if(phase&&phase!=="pause"){was=phase;phase="pause";$("over").hidden=false}};
+$("hit").onclick=()=>mark(1);$("skip").onclick=()=>mark(0);$("pause").onclick=pause;
+$("resume").onclick=()=>{phase=was;last=performance.now();$("over").hidden=true};
+$("fim").onclick=()=>{if(phase)finish()};
+$("stop").onclick=()=>{$("over").hidden=true;finish()};
+addEventListener("resize",fit);document.addEventListener("visibilitychange",()=>document.hidden&&pause());
+addEventListener("keydown",e=>{if(phase!=="play"||P.hidden)return;if(e.key==="ArrowRight")mark(1);if(e.key==="ArrowLeft")mark(0)});
+
+const A={
+set:b=>{S[b.dataset.k]=+b.dataset.x;if(b.dataset.k==="mode")S.live=false;draw()},
+deal:b=>{S.theme=+b.dataset.x;S.tw=[];S.teams.forEach(()=>S.tw.push(pick()));S.gi=0;S.got=[];S.open=false;go("check")},
+see:()=>{S.open=true;draw()},
+bad:()=>{S.tw[S.gi]=pick();draw()},
+good:()=>{S.open=false;S.gi++;go(S.gi<S.teams.length?"check":"table")},
+got:b=>{const i=+b.dataset.x,k=S.got.indexOf(i);if(k<0){S.got.push(i);buzz(80)}else S.got.splice(k,1);draw()},
+tclose:()=>{S.got.forEach((i,k)=>S.score[i]+=S.teams.length-k);S.tw=[];S.got=[];S.rnd++;go("tpick")},
+add:()=>{S.teams.push("Jogador "+(S.teams.length+1));S.score=[];S.queue=[];draw()},
+del:b=>{S.teams.splice(+b.dataset.x,1);S.score=[];S.queue=[];draw()},
+new:()=>{S.teams=S.teams.map((t,i)=>t.trim()||"Jogador "+(i+1));S.score=S.teams.map(()=>0);S.queue=Array.from({length:(S.rounds||1)*S.teams.length},(_,i)=>i%S.teams.length);S.pos=0;S.tie=false;S.done={};S.pair=[0,1];S.live=true;S.tw=[];S.got=[];S.rnd=0;go(S.mode===2?"tpick":S.mode?"pair":"turn")},
+cont:()=>go(S.mode===2?(!S.tw.length?"tpick":S.gi<S.teams.length?"check":"table"):S.mode?"pair":"turn"),home:()=>{S.open=false;go("home")},play:b=>play(+b.dataset.x),
+flip:b=>{const x=S.log[+b.dataset.x];x[1]=x[1]?0:1;draw()},
+conf:()=>{S.score[S.queue[S.pos]]+=S.log.filter(x=>x[1]).length;S.log=[];S.pos++;if(!S.rounds&&!S.tie&&S.pos>=S.queue.length)S.queue.push(...S.teams.map((_,i)=>i));if(S.pos<S.queue.length)go("turn");else A.end()},
+end:()=>{S.live=false;go("end")},
+pair:()=>go("pair"),
+duel:b=>{S.theme=+b.dataset.x;S.dp=[0,0];S.hist=[];S.dw=["",""];S.dw=[pick(),""];S.dw[1]=pick();go("hide")},
+reveal:()=>go("duel"),
+point:b=>{const k=+b.dataset.x;S.hist.push([[...S.dw],[...S.dp]]);S.dp[k]++;buzz(80);if(S.goal&&S.dp[k]>=S.goal)return go("dend");const a=pick();S.dw=[a,S.dw[1]];S.dw[1]=pick();draw()},
+swap:b=>{S.hist.push([[...S.dw],[...S.dp]]);S.dw[+b.dataset.x]=pick();draw()},
+undo:()=>{const h=S.hist.pop();if(h)[S.dw,S.dp]=h;go("duel")},
+undo2:()=>{if(S.goal&&Math.max(...S.dp)>=S.goal)A.undo();else go("duel")},
+dend:()=>go("dend"),
+bank:()=>{S.pair.forEach((p,k)=>S.score[p]+=S.dp[k]);const k=[...S.pair].sort((a,b)=>a-b).join("-");S.done[k]=(S.done[k]||0)+1;S.dp=[0,0];
+// Próximo par: o menos repetido, depois quem jogou menos, evitando quem acabou de jogar.
+const c=S.teams.map(()=>0);for(const q in S.done)q.split("-").forEach(i=>c[i]+=S.done[q]);let best=1e9,pr=S.pair;
+for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const v=(S.done[i+"-"+j]||0)*1e4+(c[i]+c[j])*10+S.pair.filter(x=>x===i||x===j).length;if(v<best){best=v;pr=[i,j]}}S.pair=pr},
+nextd:()=>{A.bank();if(S.tie){S.tie=false;return A.end()}go("pair")},
+lastd:()=>{A.bank();A.end()},
+tie:()=>{if(S.mode===2){S.live=true;return go("tpick")}const m=Math.max(...S.score);S.queue=S.score.map((p,i)=>p===m?i:-1).filter(i=>i>=0);S.pos=0;S.tie=true;S.live=true;if(S.mode){S.pair=S.queue.slice(0,2);return go("pair")}go("turn")}};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b)});
+// Segurar o nome mostra a palavra; soltar, sair da tela ou perder o toque esconde.
+let ht;const hide=()=>{clearTimeout(ht);$("pop").hidden=true;$("popw").textContent=""};
+const peek=b=>{const i=+b.dataset.h;$("popn").textContent="Palavra de "+S.teams[i];$("popw").textContent=S.tw[i];$("pop").hidden=false};
+app.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-h]");if(!b||!e.isPrimary)return;try{b.setPointerCapture(e.pointerId)}catch{}clearTimeout(ht);ht=setTimeout(peek,250,b)});
+for(const x of["pointerup","pointercancel","blur"])addEventListener(x,hide);
+document.addEventListener("visibilitychange",hide);
+app.addEventListener("contextmenu",e=>{if(e.target.closest("[data-h]"))e.preventDefault()});
+app.addEventListener("keydown",e=>{const b=e.target.closest("[data-h]");if(b&&!e.repeat&&(e.key===" "||e.key==="Enter")){e.preventDefault();peek(b)}});addEventListener("keyup",hide);
+app.addEventListener("change",e=>{const k=e.target.dataset.p;if(k){const o=S.pair[k];S.pair[k]=+e.target.value;if(S.pair[0]===S.pair[1])S.pair[1-k]=o;draw()}});
+app.addEventListener("input",e=>{const t=e.target;if(t.dataset.t)S.teams[+t.dataset.t]=t.value;if(t.id==="mine")S.mine=t.value;save()});
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+draw();
+document.fonts?.ready.then(fit);
+}
+</script>
+</body>
+</html>
