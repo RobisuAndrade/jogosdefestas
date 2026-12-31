@@ -4,9 +4,14 @@ Jogos para a mesa do bar ou a festa, com um celular só.
 
 ## Charada
 
-- **Todos:** cada pessoa recebe uma palavra secreta. Segure o nome para espiar.
-- **Duelo:** duas pessoas, duas palavras. Quem adivinhar primeiro pontua.
-- **Na testa:** uma pessoa por vez, com o celular na testa. Incline para marcar acerto ou erro.
+Na tela inicial, escolha a versão:
+
+- **Na mesa:** o celular fica na mesa. Segure o dedo no nome de alguém para ver a palavra dessa pessoa.
+  - **Todos:** cada pessoa recebe uma palavra secreta.
+  - **Duelo:** duas pessoas, duas palavras. Quem adivinhar primeiro pontua.
+- **Na testa:** uma pessoa por vez, com o celular na testa. O jogo lê o sensor de movimento: para cima é acerto, para baixo é erro.
+
+O sensor só funciona em página com HTTPS (como o link publicado). No iPhone, é preciso tocar em "Permitir". Sem sensor, dá para jogar tocando na tela.
 
 São 14 temas prontos, mais o "Tema da turma", com as palavras de vocês. Nomes e placar ficam salvos só no aparelho.
 
