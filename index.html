@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Charada na testa</title>
-<meta name="description" content="Jogo de charada para jogar com os amigos usando um celular só: modos Todos, Duelo e Na testa.">
+<title>Charada: na mesa ou na testa</title>
+<meta name="description" content="Jogo de charada para jogar com os amigos usando um celular só: na mesa ou na testa.">
 <meta name="theme-color" content="#ffd02e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;700&display=swap">
@@ -28,7 +28,16 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:m
 <body>
 <style>
 main{max-width:620px;margin:auto;min-height:100%;display:flex;flex-direction:column}
-.art{display:block;width:100%;max-height:300px}
+.vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 20px 22px}
+.vers button{display:flex;flex-direction:column;gap:6px;padding:10px 12px 14px;text-align:left;border-radius:22px;background:var(--paper);border:3px solid transparent}
+.vers button[aria-pressed=true]{border-color:var(--ink);background:#fff;box-shadow:0 5px 0 var(--ink)}
+.vers svg{display:block;width:100%;height:auto;border-radius:12px}
+.vers b{font:400 26px/1.1 "Lilita One",sans-serif}.vers span{font-size:15px;line-height:1.4}
+.vers em{font-style:normal;font-size:14px;font-weight:700;margin-top:auto}
+.vers button[aria-pressed=true] em{color:var(--vio)}
+.live{display:grid;place-items:center;height:190px;background:#ece5ff;border-radius:22px;overflow:hidden}
+#phone{width:210px;height:104px;border-radius:16px;background:var(--ink);border:7px solid var(--ink);display:grid;place-items:center;color:#fff;font:400 24px/1 "Lilita One",sans-serif;text-align:center;box-shadow:inset 0 0 0 60px var(--vio)}
+.chk{display:grid;gap:8px}.chk div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#f0edf7;font-weight:600}.chk .y{background:#c9f5dc}
 .top{padding:20px 20px 0}
 .panel{background:var(--paper);border-radius:28px 28px 0 0;padding:24px 20px 32px;display:grid;gap:22px;flex:1;align-content:start}
 .team{display:flex;gap:8px;margin-top:8px}
@@ -81,7 +90,7 @@ select{width:100%;height:52px;border:2px solid var(--ink);border-radius:14px;bac
 #pop .big{font-size:clamp(38px,12vw,60px)}
 #play{position:fixed;left:0;top:0;z-index:5;background:var(--vio);color:#fff;transform-origin:0 0;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}#play button{touch-action:none}
 #play.ok{background:#0a8a4d}#play.no{background:#c81f50}#play.hurry{background:#b5340f}
-#word{position:absolute;inset:64px 24px 70px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 100px/1 "Lilita One",sans-serif;pointer-events:none}
+#word{position:absolute;inset:64px 24px 70px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 100px/1 "Lilita One",sans-serif;pointer-events:none;flex-direction:column;gap:.15em}#word small{font:600 22px/1.3 Rubik,sans-serif}
 .half{position:absolute;top:0;bottom:0;width:50%;background:transparent;border-radius:0;display:flex;align-items:flex-end;padding:0 24px 18px;font-weight:700;font-size:20px;color:#fff}
 .half:focus-visible{outline-offset:-6px;outline-color:#fff}
 #skip{left:0}#hit{right:0;justify-content:flex-end}
@@ -125,13 +134,18 @@ let S={v:"home",m:4,mode:2,tw:[],gi:0,got:[],rnd:0,open:false,goal:3,live:false,
 const load=d=>{if(d&&Array.isArray(d.teams)){S={...S,...d,open:false};if(d.m!==4){S.m=4;S.mode=2;S.live=false;S.v="home";S.score=[];S.queue=[];if(!(d.m>1))S.time=S.rounds=0;S.teams=S.teams.map(t=>t.replace(/^Time (\d)$/,"Jogador $1"));while(S.teams.length<5)S.teams.push("Jogador "+(S.teams.length+1))}}};
 // A inclinação só existe fora de um quadro (o navegador bloqueia o sensor dentro dele).
 const TILT=window.top===window&&"DeviceOrientationEvent"in window&&matchMedia("(pointer:coarse)").matches;
-const HOW=TILT?"Incline o celular para cima para marcar acerto e para baixo para marcar erro. Volte à posição reta entre uma palavra e outra.":"Deslize o dedo na tela para cima para marcar acerto e para baixo para marcar erro, ou toque nos lados.";
+// Sensor: vec é a direção "para cima" vista pelo celular [direita, topo, tela]; vec[2]=1 é tela para o teto.
+const APPLE=/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+let vec=null,seen=0,byTouch=false;
+const alive=()=>TILT&&!byTouch&&vec&&performance.now()-seen<1500;
+const needAsk=TILT&&typeof DeviceOrientationEvent.requestPermission==="function";
+const how=()=>TILT&&!byTouch?"Jogue o celular para cima para marcar acerto e para baixo para marcar erro. Depois volte com ele para a testa.":"Deslize o dedo na tela para cima para marcar acerto e para baixo para marcar erro, ou toque nos lados.";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const mine=()=>S.mine.split("\n").map(x=>x.trim()).filter(Boolean);
 const name=i=>esc(S.teams[i]);
 const seg=(k,o,u)=>`<div class="seg">${o.map(x=>`<button data-a="set" data-k="${k}" data-x="${x}" aria-pressed="${S[k]===x}">${x?x+u:"Livre"}</button>`).join("")}</div>`;
 const board=()=>{const m=Math.max(1,...S.score);return S.score.map((p,i)=>({p,i})).sort((a,b)=>b.p-a.p).map(({p,i})=>`<div class="bar"><span>${name(i)}</span><span>${p}</span><i style="--w:${p/m*100}%;--c:${C[i%6]}"></i></div>`).join("")};
-const art=`<svg class="art" viewBox="0 0 400 270" role="img" aria-label="Pessoa com o celular na testa mostrando a palavra Capivara">
+const artT=`<svg viewBox="50 0 300 200" aria-hidden="true">
 <path d="M0 270V150L70 0h60L90 270zM150 270 170 0h60l20 270zM310 270 270 0h60l70 150v120z" fill="#ffdf6b"/>
 <path d="M85 270c5-52 50-72 115-72s110 20 115 72z" fill="#5a2ee5"/><path d="M255 205c35 10 56 30 60 65h-50z" fill="#4420b8"/>
 <path d="M172 175h56v34c-14 18-42 18-56 0z" fill="#a85f38"/>
@@ -143,18 +157,25 @@ const art=`<svg class="art" viewBox="0 0 400 270" role="img" aria-label="Pessoa 
 <rect x="92" y="40" width="216" height="82" rx="14" fill="#1f1147"/><rect x="100" y="47" width="200" height="68" rx="8" fill="#ff3d77"/><path d="M240 47h52a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8h-84z" fill="#ff5f8f"/>
 <text x="200" y="93" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="36" fill="#1f1147">Capivara</text>
 <g fill="#c97a4a"><rect x="84" y="58" width="32" height="13" rx="6.500"/><rect x="84" y="74" width="34" height="13" rx="6.500"/><rect x="84" y="90" width="30" height="13" rx="6.500"/></g><g fill="#b0663a"><rect x="284" y="58" width="32" height="13" rx="6.500"/><rect x="282" y="74" width="34" height="13" rx="6.500"/><rect x="286" y="90" width="30" height="13" rx="6.500"/></g></svg>`;
+const artM=`<svg viewBox="50 0 300 200" aria-hidden="true"><path d="M50 0h300v200H50z" fill="#ffdf6b"/>
+<circle cx="112" cy="42" r="24" fill="#c97a4a"/><path d="M88 42a24 24 0 0 1 48 0c-14-8-30-10-48 0z" fill="#1f1147"/><path d="M70 100c2-26 18-34 42-34s40 8 42 34z" fill="#5a2ee5"/>
+<circle cx="288" cy="42" r="24" fill="#a85f38"/><path d="M264 42a24 24 0 0 1 48 0c-14-8-30-10-48 0z" fill="#7d1531"/><path d="M246 100c2-26 18-34 42-34s40 8 42 34z" fill="#0b9b57"/>
+<path d="M82 92h236l32 74v34H50v-34z" fill="#b0663a"/><path d="M50 166h300v34H50z" fill="#8a4a26"/>
+<path d="M150 104h100l14 50H136z" fill="#1f1147" stroke="#1f1147" stroke-width="8" stroke-linejoin="round"/><path d="M154 108h92l3 11h-98z" fill="#c9b2ff"/><path d="M150 123h100l3 12H147z" fill="#ff3d77"/><path d="M146 139h108l3 12H143z" fill="#c9b2ff"/>
+<path d="M214 200c2-22-2-40-10-62-3-9 9-14 14-5l14 24c18-2 32 6 34 20l2 23z" fill="#c97a4a"/></svg>`;
 const BACK=`<button class="back" data-a="home">‹ Voltar ao início</button>`;
 const themes=a=>{const m=mine();return`<div class="themes"><button class="mix" data-a="${a}" data-x="-1"><b>Surpresa</b><span>Todos os temas misturados</span></button>${T.map((x,i)=>`<button data-a="${a}" data-x="${i}" style="background:${x.c}"><b>${x.n}</b><span>${x.w.length} palavras</span></button>`).join("")}${m.length?`<button data-a="${a}" data-x="99" style="background:#ff8fb0"><b>Tema da turma</b><span>${m.length} ${m.length>1?"palavras":"palavra"}</span></button>`:""}</div>`};
 const V={
-home:()=>`<div class="top"><h1>Charada na testa</h1><p>${S.mode===2?"Uma palavra secreta para cada um. Segure o nome para espiar.":S.mode?"Duas pessoas, duas palavras, a mesa ajudando. Quem adivinha primeiro?":"Celular na testa, amigos dando dicas, um de cada vez."}</p></div>${art}
+home:()=>`<div class="top"><h1>Charada</h1><p>Como vocês querem jogar?</p></div>
+<div class="vers">${[[S.mode||2,"Na mesa",artM,"O celular fica na mesa. Segure o dedo no nome da pessoa para ver a palavra dela.",S.mode>0],[0,"Na testa",artT,TILT?"Ponha o celular na testa. Jogue para cima se acertou, para baixo se errou.":"Ponha o celular na testa. A turma dá dicas e você adivinha.",!S.mode]].map(([x,n,a,d,on])=>`<button data-a="set" data-k="mode" data-x="${x}" aria-pressed="${on}">${a}<b>${n}</b><span>${d}</span><em>${on?"Escolhido":"Tocar para escolher"}</em></button>`).join("")}</div>
 <div class="panel">${S.live&&S.score.length?`<button class="go" data-a="cont">Continuar a partida</button>`:""}
 <div><div class="lab">Quem vai jogar</div>${S.teams.map((t,i)=>`<div class="team"><input id="t${i}" data-t="${i}" maxlength="18" aria-label="Nome do jogador ${i+1}" value="${esc(t)}">${S.teams.length>2?`<button data-a="del" data-x="${i}" aria-label="Remover jogador ${i+1}">×</button>`:""}</div>`).join("")}${S.teams.length<16?`<button class="add" data-a="add">Adicionar pessoa</button>`:""}</div>
-<div><div class="lab">Modo de jogo</div><div class="seg">${[[2,"Todos"],[1,"Duelo"],[0,"Na testa"]].map(([x,n])=>`<button data-a="set" data-k="mode" data-x="${x}" aria-pressed="${S.mode===x}">${n}</button>`).join("")}</div></div>
+${S.mode?`<div><div class="lab">Quem joga na mesa</div><div class="seg">${[[2,"Todos"],[1,"Duelo"]].map(([x,n])=>`<button data-a="set" data-k="mode" data-x="${x}" aria-pressed="${S.mode===x}">${n}</button>`).join("")}</div><p style="margin-top:8px">${S.mode===2?"Todo mundo tem uma palavra secreta ao mesmo tempo.":"Duas pessoas por vez, e a mesa dá as dicas."}</p></div>`:""}
 ${S.mode===2?"":S.mode?`<div><div class="lab">Quem ganha o duelo</div><div class="seg">${[[1,"1 ponto"],[3,"3"],[5,"5"],[0,"Livre"]].map(([x,n])=>`<button data-a="set" data-k="goal" data-x="${x}" aria-pressed="${S.goal===x}">${n}</button>`).join("")}</div><p style="margin-top:8px">${S.goal?`Vence quem fizer ${S.goal} ${S.goal>1?"pontos":"ponto"} primeiro.`:"O duelo vai até vocês encerrarem."}</p></div>`:`<div><div class="lab">Tempo de cada vez</div>${seg("time",[0,30,60,120]," s")}</div>
 <div><div class="lab">Rodadas por pessoa</div>${seg("rounds",[0,1,3,5],"")}<p style="margin-top:8px">No livre, a vez dura até tocar em “Encerrar” e a partida segue até vocês cansarem.</p></div>`}
 <button class="go" data-a="new">Começar nova partida</button>
 <div><label class="lab" for="mine">Tema da turma</label><p>Coloque uma palavra por linha: nomes dos amigos, piadas internas, apelidos. Vira um tema no jogo.</p><textarea id="mine" style="margin-top:8px">${esc(S.mine)}</textarea></div>
-<div><div class="lab" style="margin-bottom:8px">Como se joga</div><ol>${S.mode===2?`<li>Cada pessoa recebe uma palavra. Na vez de conferir a sua, ela não olha, e o resto da mesa decide se a palavra é boa ou troca.</li><li>Depois, todas as palavras ficam escondidas.</li><li>Esqueceu a palavra de alguém? Segure o dedo no nome da pessoa. Ao soltar, some.</li><li>Cada um tenta adivinhar a sua com as dicas da mesa. Quem acerta antes ganha mais: com ${S.teams.length} pessoas, o primeiro leva ${S.teams.length} pontos, o segundo ${S.teams.length-1}, e assim por diante.</li>`:S.mode?`<li>O jogo sugere quem enfrenta quem, e dá para trocar.</li><li>Os dois não olham. O celular fica com a mesa, que vê uma palavra para cada um.</li><li>A mesa dá dicas para os dois sem falar as palavras. Cada um tenta adivinhar a sua.</li><li>Quem acertar primeiro ganha 1 ponto, e os dois recebem palavras novas.</li>`:`<li>Quem está na vez põe o celular deitado na testa, com a tela virada para os amigos.</li><li>Os amigos dão dicas sem falar a palavra, parte dela ou tradução. No tema Só mímica, ninguém fala.</li><li>${HOW}</li><li>Cada acerto vale 1 ponto. Cada pessoa soma os próprios pontos, e quem tiver mais vence.</li>`}</ol></div></div>`,
+<div><div class="lab" style="margin-bottom:8px">Como se joga</div><ol>${S.mode===2?`<li>Cada pessoa recebe uma palavra. Na vez de conferir a sua, ela não olha, e o resto da mesa decide se a palavra é boa ou troca.</li><li>Depois, todas as palavras ficam escondidas.</li><li>Esqueceu a palavra de alguém? Segure o dedo no nome da pessoa. Ao soltar, some.</li><li>Cada um tenta adivinhar a sua com as dicas da mesa. Quem acerta antes ganha mais: com ${S.teams.length} pessoas, o primeiro leva ${S.teams.length} pontos, o segundo ${S.teams.length-1}, e assim por diante.</li>`:S.mode?`<li>O jogo sugere quem enfrenta quem, e dá para trocar.</li><li>Os dois não olham. O celular fica com a mesa, que vê uma palavra para cada um.</li><li>A mesa dá dicas para os dois sem falar as palavras. Cada um tenta adivinhar a sua.</li><li>Quem acertar primeiro ganha 1 ponto, e os dois recebem palavras novas.</li>`:`<li>Quem está na vez põe o celular deitado na testa, com a tela virada para os amigos.</li><li>Os amigos dão dicas sem falar a palavra, parte dela ou tradução. No tema Só mímica, ninguém fala.</li><li>${how()}</li><li>Cada acerto vale 1 ponto. Cada pessoa soma os próprios pontos, e quem tiver mais vence.</li>`}</ol></div></div>`,
 tpick:()=>`<div class="hero">${BACK}<p><b>Rodada ${S.rnd+1}</b></p><div class="big" style="font-size:40px">Escolham o tema</div><p>Vai sair uma palavra para cada um dos ${S.teams.length} jogadores.</p></div><div class="panel">${themes("deal")}<div class="lab">Placar</div>${board()}${S.rnd?`<button class="add" data-a="end">Encerrar partida e ver quem venceu</button>`:""}</div>`,
 check:()=>`<div class="hero">${BACK}<p><b>Palavra ${S.gi+1} de ${S.teams.length}</b></p>${S.open?`<p>A palavra de ${name(S.gi)} é</p><div class="big">${esc(S.tw[S.gi])}</div>`:`<div class="big">${name(S.gi)}, não olhe!</div><p>O resto da mesa vai ver a palavra e decidir se ela é boa.</p>`}</div><div class="panel">${S.open?`<button class="go" data-a="good">Boa, pode esconder</button><button class="add" data-a="bad">Trocar palavra</button>`:`<button class="go" data-a="see">Mostrar a palavra</button>`}</div>`,
 table:()=>{const n=S.teams.length;return`<div class="hero" style="padding-bottom:20px">${BACK}<div class="big" style="font-size:40px">Valendo!</div><p>Segure o nome para ver a palavra da pessoa. Cuidado para ela não olhar.</p></div><div class="panel" style="gap:10px">${S.teams.map((t,i)=>{const k=S.got.indexOf(i);return`<div class="row${k<0?"":" y"}"><button class="hold" data-h="${i}"><b>${esc(t)}</b><span>Segure para ver</span></button><button class="gotit" data-a="got" data-x="${i}" aria-pressed="${k>=0}" aria-label="${esc(t)} acertou">${k<0?"Acertou":`${k+1}º, +${n-k}`}</button></div>`}).join("")}<p>Marcou errado? Toque de novo para desfazer.</p><button class="go" data-a="tclose">Fechar rodada</button></div>`},
@@ -164,58 +185,83 @@ return`<div class="hero">${BACK}<p><b>${S.tie?"Desempate":`${d} de ${n*(n-1)/2} 
 hide:()=>`<div class="hero">${BACK}<div class="big">${name(S.pair[0])} e ${name(S.pair[1])}, não olhem!</div><p>Entreguem o celular para a mesa. Só quem vai dar as dicas pode ver a próxima tela.</p></div><div class="panel"><button class="go" data-a="reveal">Mostrar as palavras</button><button class="sub" data-a="pair">Trocar pessoas ou tema</button></div>`,
 duel:()=>`<div class="duel">${[0,1].map(k=>`<section class="side"><div><span>Palavra de ${name(S.pair[k])}</span><span>${S.dp[k]} ${S.dp[k]===1?"pt":"pts"}</span></div><p class="big">${esc(S.dw[k])}</p><div class="two"><button data-a="point" data-x="${k}">${name(S.pair[k])} acertou</button><button data-a="swap" data-x="${k}">Trocar</button></div></section>`).join("")}<div class="foot"><button data-a="undo"${S.hist.length?"":" disabled"}>Desfazer</button><button data-a="dend">Encerrar duelo</button></div></div>`,
 dend:()=>{const[x,y]=S.dp,w=x===y?-1:x>y?0:1;return`<div class="hero">${BACK}<p><b>Fim do duelo</b></p><div class="big">${w<0?"Empate!":name(S.pair[w])+" venceu!"}</div><p>${name(S.pair[0])} ${x} × ${y} ${name(S.pair[1])}</p></div><div class="panel"><button class="go" data-a="nextd">Próximo duelo</button><button class="add" data-a="lastd">Encerrar partida e ver placar</button><button class="sub" data-a="undo2">Marcou errado? Voltar ao duelo</button></div>`},
-turn:()=>{const t=S.queue[S.pos],n=S.teams.length;return`<div class="hero">${BACK}<p><b>${S.tie?"Desempate":`Rodada ${Math.floor(S.pos/n)+1}${S.rounds?" de "+S.rounds:""}`}</b></p><div class="big">${name(t)}</div><p>Escolham o tema. O jogo começa depois de 3 segundos, tempo de pôr o celular na testa. ${HOW}</p></div>
+sensor:()=>`<div class="hero">${BACK}<div class="big" style="font-size:40px">Teste o movimento</div><p id="smsg" role="status"></p></div>
+<div class="panel"><div class="live"><div id="phone">Na testa</div></div>
+<div class="chk"><div id="cu"><span>Jogue para cima</span><span>Acertou</span></div><div id="cd"><span>Jogue para baixo</span><span>Errou</span></div></div>
+<button class="go" data-a="ask" id="sgo"></button><button class="add" data-a="touch">Jogar tocando na tela</button></div>`,
+turn:()=>{const t=S.queue[S.pos],n=S.teams.length;return`<div class="hero">${BACK}<p><b>${S.tie?"Desempate":`Rodada ${Math.floor(S.pos/n)+1}${S.rounds?" de "+S.rounds:""}`}</b></p><div class="big">${name(t)}</div><p>Escolham o tema. ${TILT&&!byTouch?"Quando o celular chegar na testa, o jogo conta 3 segundos e começa. ":"O jogo começa depois de 3 segundos, tempo de pôr o celular na testa. "}${how()}</p>${TILT?`<button class="add" data-a="sensor">Testar o movimento</button>`:""}</div>
 <div class="panel">${themes("play")}
 <div class="lab">Placar</div>${board()}${S.pos&&!S.tie?`<button class="add" data-a="end">Encerrar partida e ver quem venceu</button>`:""}</div>`},
 review:()=>{const h=S.log.filter(x=>x[1]).length;return`<div class="hero">${BACK}<p><b>${name(S.queue[S.pos])}</b></p><div class="big">${h} ${h===1?"acerto":"acertos"}</div></div>
 <div class="panel">${S.log.length?`<p>Marcou errado? Toque na palavra para corrigir.</p><div class="words">${S.log.map((x,i)=>`<button data-a="flip" data-x="${i}" class="${x[1]?"y":""}" aria-pressed="${!!x[1]}"><span>${esc(x[0])}</span><small>${x[1]?"Acertou":"Errou"}</small></button>`).join("")}</div>`:"<p>Nenhuma palavra desta vez.</p>"}<button class="go" data-a="conf">Confirmar pontos</button></div>`},
 end:()=>{const m=Math.max(...S.score),w=S.score.map((p,i)=>p===m?i:-1).filter(i=>i>=0);return`<div class="hero">${BACK}<p><b>Fim de jogo</b></p><div class="big">${w.length>1?"Empate!":name(w[0])+" venceu!"}</div></div>
 <div class="panel">${board()}${w.length>1?`<button class="go" data-a="tie">${S.mode===2?"Jogar mais uma rodada":"Jogar o desempate"}</button>`:""}<button class="${w.length>1?"add":"go"}" data-a="new">Jogar de novo</button><button class="add" data-a="home">Voltar ao início</button></div>`}};
-const draw=top=>{app.innerHTML=V[S.v]();if(top)scrollTo(0,0);save()};
+const draw=top=>{app.innerHTML=V[S.v]();if(top)scrollTo(0,0);if(S.v==="sensor")sense();save()};
 const go=v=>{S.v=v;draw(true)};
 
-let ac,lock,tick,left=0,last=0,phase="",cur="",busy=0,sec=-1,armed=false;
+let ac,lock,tick,left=0,last=0,phase="",cur="",busy=0,sec=-1,armed=false,flat=false,since=0,limit=0,turnBack=false,flip=false,got={},denied=false,asked=0;
 const beep=(f,d=.12,at=0)=>{try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 const P=$("play"),W=$("word");
 // Celular em pé: gira a tela do jogo para a palavra ficar deitada na testa.
 const fit=()=>{if(P.hidden)return;const w=innerWidth,h=innerHeight,r=h>w&&matchMedia("(pointer:coarse)").matches;
-P.style.width=(r?h:w)+"px";P.style.height=(r?w:h)+"px";P.style.transform=r?`translateX(${w}px) rotate(90deg)`:"none";
+P.style.width=(r?h:w)+"px";P.style.height=(r?w:h)+"px";P.style.transform=!r?"none":flip?`translateY(${h}px) rotate(-90deg)`:`translateX(${w}px) rotate(90deg)`;
 let s=Math.min(170,(r?w:h)*.5);do W.style.fontSize=s+"px";while((W.scrollWidth>W.clientWidth||W.scrollHeight>W.clientHeight)&&(s-=4)>20)};
-const show=t=>{W.innerHTML="<span></span>";W.firstChild.textContent=t;fit()};
+const show=(t,sub)=>{W.innerHTML="<span></span>"+(sub?"<small></small>":"");W.firstChild.textContent=t;if(sub)W.lastChild.textContent=sub;fit()};
+// Pede o sensor. No iPhone precisa ser chamado direto de um toque.
+const ask=async()=>{if(!TILT||byTouch)return;denied=false;try{if(needAsk)denied=await DeviceOrientationEvent.requestPermission()==="denied"}catch{denied=true}
+if(!denied)for(const[k,f]of[["deviceorientation",onTurn],["devicemotion",onMove]]){removeEventListener(k,f);addEventListener(k,f)}asked=performance.now()};
+const ready=()=>{phase="ready";left=3000;sec=-1;show("Na testa!")};
 const pick=()=>{const all=S.theme===99?mine():S.theme<0?[...T.flatMap(x=>x.w),...mine()]:T[S.theme].w;
 let p=all.filter(x=>!S.used.includes(x));if(!p.length){S.used=S.used.filter(x=>!all.includes(x));p=all.filter(x=>x!==cur&&!S.dw.includes(x)&&!S.tw.includes(x));if(!p.length)p=all}
 const w=p[Math.random()*p.length|0];S.used.push(w);return w};
 const next=()=>{cur=pick();show(cur)};
-const play=t=>{S.theme=t;S.log=[];cur="";busy=0;sec=-1;phase="ready";left=3000;last=performance.now();
+const play=t=>{S.theme=t;S.log=[];cur="";busy=0;sec=-1;turnBack=false;flat=false;since=0;armed=false;const q=ask();phase="wait";limit=Infinity;last=performance.now();
 try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
 if(window.top===window)try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}
 try{navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{})}catch{}
-armed=false;if(TILT){try{const q=DeviceOrientationEvent.requestPermission;if(q)q.call(DeviceOrientationEvent).catch(()=>{})}catch{}}
-P.hidden=false;P.className="";$("over").hidden=true;$("clock").textContent="";show("Na testa!");clearInterval(tick);tick=setInterval(step,60)};
-const step=()=>{const n=performance.now(),d=n-last;last=n;if(phase==="pause")return;left-=d;const s=Math.max(0,Math.ceil(left/1000));
+P.hidden=false;P.className="";$("over").hidden=true;$("clock").textContent="";show("Ponha na testa","ou toque na tela para começar");clearInterval(tick);tick=setInterval(step,60);if(TILT&&!byTouch)q.then(()=>limit=performance.now()+1500);else ready()};
+const step=()=>{const n=performance.now(),d=n-last;last=n;if(phase==="pause")return;
+if(phase==="wait"){if(alive()?flat&&n-since>500:n>limit)ready();return}
+if(turnBack){if(flat||!alive()){turnBack=false;busy=0;P.className="";next()}else if(W.textContent!=="Volte para a testa"&&n-busy>450)show("Volte para a testa")}
+left-=d;const s=Math.max(0,Math.ceil(left/1000));
 if(s!==sec){sec=s;$("clock").textContent=s===Infinity?"":s;if(phase==="ready"){if(s)beep(520)}else if(s<=5&&s)beep(880,.08)}
 if(phase==="play"&&!busy)P.className=s<=10?"hurry":"";
 if(left<=0){if(phase==="ready"){phase="play";left=S.time?S.time*1000:Infinity;sec=-1;beep(1040,.3);next()}else finish()}if(phase==="play"&&left===Infinity)$("clock").textContent=S.log.filter(x=>x[1]).length+" pts"};
-const finish=()=>{clearInterval(tick);if(cur&&!busy)S.log.push([cur,0]);clearTimeout(busy);busy=0;phase="";beep(300,.5);beep(220,.7,.2);buzz([200,100,300]);P.hidden=true;
+const finish=()=>{clearInterval(tick);if(cur&&!busy)S.log.push([cur,0]);clearTimeout(busy);busy=0;turnBack=false;phase="";beep(300,.5);beep(220,.7,.2);buzz([200,100,300]);P.hidden=true;
 try{lock?.release();lock=null;document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch{}go("review")};
-const mark=k=>{if(phase!=="play"||busy)return;S.log.push([cur,k]);P.className=k?"ok":"no";show(k?"Acertou!":"Errou!");buzz(k?80:30);if(k){beep(780);beep(1170,.18,.1)}else beep(260,.15);
-busy=setTimeout(()=>{busy=0;P.className="";if(phase==="play")next();else{next();}},450)};
-// 1 = tela para o teto, -1 = tela para o chão, 0 = celular reto na testa.
-if(TILT)addEventListener("deviceorientation",e=>{if(e.beta==null)return;const z=Math.cos(e.beta*Math.PI/180)*Math.cos(e.gamma*Math.PI/180);
-if(Math.abs(z)<.4)armed=true;else if(armed&&phase==="play"&&!busy&&Math.abs(z)>.65){armed=false;mark(z>0?1:0)}});
+const mark=(k,tilt)=>{if(phase!=="play"||busy)return;S.log.push([cur,k]);P.className=k?"ok":"no";show(k?"Acertou!":"Errou!");buzz(k?80:30);if(k){beep(780);beep(1170,.18,.1)}else beep(260,.15);
+if(tilt){busy=performance.now();turnBack=true;return}
+busy=setTimeout(()=>{busy=0;P.className="";next()},450)};
+// flat = celular reto na testa. Só marca depois de passar por essa posição, para não contar duas vezes.
+const read=(x,y,z)=>{if(byTouch)return;const n=performance.now();vec=[x,y,z];seen=n;const f=Math.abs(z)<.4;if(f&&!flat)since=n;flat=f;
+// Tela travada em pé: vira a palavra para o lado certo, seja qual for a mão que girou o celular.
+if(!P.hidden&&f&&Math.abs(x)>.6&&flip!==x<0){flip=x<0;fit()}
+if(S.v==="sensor"&&P.hidden)sense();
+if(f)armed=true;else if(armed&&Math.abs(z)>.65){const k=z>0?1:0;if(S.v==="sensor"&&P.hidden){armed=false;got[k]=1;buzz(k?80:30);sense()}else if(phase==="play"&&!busy){armed=false;mark(k,true)}}};
+let turnAt=-1e9;const R=Math.PI/180;
+const onTurn=e=>{if(e.beta==null||e.gamma==null)return;turnAt=performance.now();const b=e.beta*R,g=e.gamma*R;read(-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g))};
+// Reserva para Android sem giroscópio: usa a gravidade do acelerômetro. No iPhone o sinal é invertido, mas lá a inclinação sempre existe.
+const onMove=e=>{const a=e.accelerationIncludingGravity;if(APPLE||!a||a.z==null||performance.now()-turnAt<1000)return;const m=Math.hypot(a.x,a.y,a.z);if(m>6&&m<14)read(a.x/m,a.y/m,a.z/m)};
+const sense=()=>{const m=$("smsg"),b=$("sgo");if(!m)return;const ok=alive(),all=got[1]&&got[0],wait=asked&&performance.now()-asked<1500;
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+put(m,ok?all?"Tudo funcionando! Agora é só jogar.":"Segure o celular deitado, como na testa. Depois jogue para cima, volte, e jogue para baixo.":denied?"O sensor foi bloqueado. Feche o navegador, abra o jogo de novo e toque em Permitir. Ou jogue tocando na tela.":needAsk&&!asked?"Toque no botão e depois em Permitir, para o jogo sentir o celular se mexer.":asked&&!wait?"Não recebi o movimento deste celular. Abra pelo Chrome ou Safari, ou jogue tocando na tela.":"Procurando o sensor do celular...");
+put(b,ok?all?"Começar a jogar":"Pular o teste e jogar":needAsk&&!asked?"Ligar o movimento":"Tentar de novo");
+$("cu").className=got[1]?"y":"";$("cd").className=got[0]?"y":"";
+if(ok){const z=vec[2];$("phone").style.transform=`perspective(500px) rotateX(${Math.asin(Math.max(-1,Math.min(1,z)))/R}deg)`;put($("phone"),z>.65?"Acertou!":z<-.65?"Errou!":"Na testa")}};
+setInterval(()=>{if(S.v==="sensor"&&P.hidden)sense()},500);
 let pt=null;P.addEventListener("pointerdown",e=>pt=[e.clientX,e.clientY]);
-P.addEventListener("pointerup",e=>{if(!pt)return;const x=e.clientX-pt[0],y=e.clientY-pt[1];pt=null;const up=P.style.transform==="none"?-y:x,side=P.style.transform==="none"?x:y;if(Math.abs(up)>50&&Math.abs(up)>Math.abs(side))mark(up>0?1:0)});
+P.addEventListener("pointerup",e=>{if(!pt)return;const x=e.clientX-pt[0],y=e.clientY-pt[1];pt=null;const up=P.style.transform==="none"?-y:flip?-x:x,side=P.style.transform==="none"?x:y;if(Math.abs(up)>50&&Math.abs(up)>Math.abs(side))mark(up>0?1:0)});
 let was;const pause=()=>{if(phase&&phase!=="pause"){was=phase;phase="pause";$("over").hidden=false}};
-$("hit").onclick=()=>mark(1);$("skip").onclick=()=>mark(0);$("pause").onclick=pause;
-$("resume").onclick=()=>{phase=was;last=performance.now();$("over").hidden=true};
+for(const[b,k]of[["hit",1],["skip",0]])$(b).onclick=()=>phase==="wait"?ready():mark(k);$("pause").onclick=pause;
+$("resume").onclick=()=>{phase=was;armed=flat=false;last=performance.now();$("over").hidden=true};
 $("fim").onclick=()=>{if(phase)finish()};
 $("stop").onclick=()=>{$("over").hidden=true;finish()};
 addEventListener("resize",fit);document.addEventListener("visibilitychange",()=>document.hidden&&pause());
 addEventListener("keydown",e=>{if(phase!=="play"||P.hidden)return;if(e.key==="ArrowRight")mark(1);if(e.key==="ArrowLeft")mark(0)});
 
 const A={
-set:b=>{S[b.dataset.k]=+b.dataset.x;if(b.dataset.k==="mode")S.live=false;draw()},
+set:b=>{if(S[b.dataset.k]===+b.dataset.x)return;S[b.dataset.k]=+b.dataset.x;if(b.dataset.k==="mode")S.live=false;draw()},
 deal:b=>{S.theme=+b.dataset.x;S.tw=[];S.teams.forEach(()=>S.tw.push(pick()));S.gi=0;S.got=[];S.open=false;go("check")},
 see:()=>{S.open=true;draw()},
 bad:()=>{S.tw[S.gi]=pick();draw()},
@@ -224,7 +270,8 @@ got:b=>{const i=+b.dataset.x,k=S.got.indexOf(i);if(k<0){S.got.push(i);buzz(80)}e
 tclose:()=>{S.got.forEach((i,k)=>S.score[i]+=S.teams.length-k);S.tw=[];S.got=[];S.rnd++;go("tpick")},
 add:()=>{S.teams.push("Jogador "+(S.teams.length+1));S.score=[];S.queue=[];draw()},
 del:b=>{S.teams.splice(+b.dataset.x,1);S.score=[];S.queue=[];draw()},
-new:()=>{S.teams=S.teams.map((t,i)=>t.trim()||"Jogador "+(i+1));S.score=S.teams.map(()=>0);S.queue=Array.from({length:(S.rounds||1)*S.teams.length},(_,i)=>i%S.teams.length);S.pos=0;S.tie=false;S.done={};S.pair=[0,1];S.live=true;S.tw=[];S.got=[];S.rnd=0;go(S.mode===2?"tpick":S.mode?"pair":"turn")},
+new:()=>{S.teams=S.teams.map((t,i)=>t.trim()||"Jogador "+(i+1));S.score=S.teams.map(()=>0);S.queue=Array.from({length:(S.rounds||1)*S.teams.length},(_,i)=>i%S.teams.length);S.pos=0;S.tie=false;S.done={};S.pair=[0,1];S.live=true;S.tw=[];S.got=[];S.rnd=0;go(S.mode===2?"tpick":S.mode?"pair":TILT&&!byTouch&&!alive()?"sensor":"turn");if(S.v==="sensor"&&!needAsk)ask()},
+sensor:()=>{got={};asked=0;byTouch=false;go("sensor");if(!needAsk||alive())ask()},ask:async()=>{if(alive())return go("turn");await ask();if(S.v==="sensor")sense()},touch:()=>{byTouch=true;go("turn")},
 cont:()=>go(S.mode===2?(!S.tw.length?"tpick":S.gi<S.teams.length?"check":"table"):S.mode?"pair":"turn"),home:()=>{S.open=false;go("home")},play:b=>play(+b.dataset.x),
 flip:b=>{const x=S.log[+b.dataset.x];x[1]=x[1]?0:1;draw()},
 conf:()=>{S.score[S.queue[S.pos]]+=S.log.filter(x=>x[1]).length;S.log=[];S.pos++;if(!S.rounds&&!S.tie&&S.pos>=S.queue.length)S.queue.push(...S.teams.map((_,i)=>i));if(S.pos<S.queue.length)go("turn");else A.end()},
@@ -256,6 +303,7 @@ app.addEventListener("keydown",e=>{const b=e.target.closest("[data-h]");if(b&&!e
 app.addEventListener("change",e=>{const k=e.target.dataset.p;if(k){const o=S.pair[k];S.pair[k]=+e.target.value;if(S.pair[0]===S.pair[1])S.pair[1-k]=o;draw()}});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.t)S.teams[+t.dataset.t]=t.value;if(t.id==="mine")S.mine=t.value;save()});
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+if(TILT&&!needAsk)ask();
 draw();
 document.fonts?.ready.then(fit);
 }
