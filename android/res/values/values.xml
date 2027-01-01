@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jogos de Festa</string>
+    <color name="sun">#ffd02e</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sun</item>
+        <item name="android:statusBarColor">@color/sun</item>
+        <item name="android:navigationBarColor">@color/sun</item>
+        <item name="android:colorAccent">#5a2ee5</item>
+    </style>
+</resources>
