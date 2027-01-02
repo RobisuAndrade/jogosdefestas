@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel ADM: Jogos de Festa</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffd02e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffd02e;--ink:#1f1147;--mut:#5d5378;--vio:#5a2ee5;--pink:#ff3d77;--paper:#fffdf5;--line:#e4deef}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--sun);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+h1,h2{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:22px}p{margin:0}[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;border-radius:14px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+main{max-width:920px;margin:auto;padding:24px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border-radius:22px;padding:20px;display:grid;gap:14px;align-content:start}
+#login{max-width:420px;width:100%;margin:6vh auto 0}
+label{font-weight:700;display:grid;gap:6px}
+input{height:50px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;background:#fff;width:100%}
+.go{min-height:56px;background:var(--pink);font:400 22px "Lilita One",sans-serif}
+.sub{background:transparent;text-decoration:underline;font-weight:600}
+.msg{font-weight:600;overflow-wrap:anywhere}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+header div:last-child{display:flex;gap:8px}header button{background:var(--ink);color:#fff;font-weight:700;padding:0 16px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nums .card{gap:2px;padding:16px}.nums b{font-size:38px;line-height:1.1;font-weight:700}.nums span{font-weight:600}
+.nums small{font-size:14px;color:var(--mut)}
+@media(min-width:720px){.nums{grid-template-columns:repeat(4,minmax(0,1fr))}.half{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+@media(max-width:719px){.half{display:grid;gap:16px}}
+.mut{color:var(--mut);font-size:14px}
+#dias{position:relative;padding-top:22px}
+.plot{display:flex;height:180px;border-bottom:1px solid var(--mut);background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.plot button{flex:1;min-height:0;height:100%;padding:0 1px;background:none;border-radius:0;display:flex;align-items:flex-end;justify-content:center}
+.plot i{display:block;width:100%;max-width:24px;height:var(--h);background:var(--vio);border-radius:4px 4px 0 0}
+.plot button:hover i,.plot button:focus i{background:#3d17b5}
+#topo{position:absolute;top:0;left:0}
+.eixo{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:4px}
+#dica{font-weight:600;min-height:24px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-weight:600}
+.bar i{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0;background:linear-gradient(var(--vio),var(--vio)) 0 0/var(--w) 100% no-repeat}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<main>
+<form id="login" class="card" hidden>
+  <h1>Painel ADM</h1><p>Entre para ver os acessos do jogo.</p>
+  <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+  <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+  <button class="go" id="entrar">Entrar</button>
+  <button class="sub" id="esqueci" type="button">Esqueci a senha</button>
+  <p class="msg" id="aviso" role="status"></p>
+</form>
+<div id="painel" hidden style="display:grid;gap:16px">
+  <header><div><h1>Acessos do jogo</h1><p id="hora" role="status"></p></div><div><button id="atualizar">Atualizar</button><button id="sair">Sair</button></div></header>
+  <div class="nums" id="nums"></div>
+  <section class="card"><h2>Pessoas por dia, últimos 30 dias</h2><div id="dias"></div><p id="dica"></p>
+    <details><summary>Ver em tabela</summary><table><thead><tr><th>Dia</th><th>Pessoas</th><th>Aberturas</th><th>Partidas</th></tr></thead><tbody id="tab"></tbody></table></details></section>
+  <div class="half">
+    <section class="card"><h2>Modos mais jogados</h2><p class="mut">Partidas começadas em 30 dias</p><div id="modos" class="card" style="padding:0"></div></section>
+    <section class="card"><h2>De onde acessam</h2><p class="mut">Aparelhos diferentes em 30 dias</p><div id="onde" class="card" style="padding:0"></div></section>
+  </div>
+  <p class="mut" style="color:var(--ink)">Cada pessoa é um aparelho ou navegador. Quem joga junto no mesmo celular conta como uma, e quem limpa os dados do navegador conta de novo.</p>
+</div>
+</main>
+<script src="/firebase-config.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), F = window.FIREBASE || {};
+const CHAVE = "adm-sessao", DIA = 864e5;
+let token = "", vence = 0, uid = "", ajuste = 0, visitas = {}, pessoas = {}, timer;
+const ler = () => { try { return localStorage.getItem(CHAVE) } catch { return null } };
+const guardar = v => { try { v ? localStorage.setItem(CHAVE, v) : localStorage.removeItem(CHAVE) } catch {} };
+const diaDe = t => new Date(t).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+const curto = d => d.slice(8) + "/" + d.slice(5, 7);
+const n = x => x.toLocaleString("pt-BR");
+const agora = () => Date.now() + ajuste; // relógio do servidor
+
+const post = async (url, dados) => {
+  const r = await fetch(`${url}?key=${F.apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });
+  const j = await r.json();
+  if (!r.ok) throw Error(j.error?.message || "ERRO");
+  return j;
+};
+const conta = (acao, d) => post("https://identitytoolkit.googleapis.com/v1/accounts:" + acao, d);
+const sessao = (id, refresh, segundos) => {
+  token = id; guardar(refresh); vence = Date.now() + (segundos - 120) * 1000;
+  const p = JSON.parse(atob(id.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+  uid = p.user_id || p.sub; ajuste = p.iat * 1000 - Date.now();
+};
+const renovar = async () => {
+  const j = await post("https://securetoken.googleapis.com/v1/token", { grant_type: "refresh_token", refresh_token: ler() });
+  sessao(j.id_token, j.refresh_token, +j.expires_in);
+};
+const pegar = async (caminho, q = "") => {
+  if (Date.now() > vence) await renovar();
+  const r = await fetch(`${F.databaseURL.replace(/\/$/, "")}/${caminho}.json?auth=${token}${q}`);
+  if (r.status === 401 || r.status === 403) throw Error("SEM_PERMISSAO");
+  if (!r.ok) throw Error("ERRO");
+  return await r.json() || {};
+};
+
+const erro = e => {
+  const m = String(e.message);
+  if (m === "SEM_PERMISSAO") return `Você entrou, mas esta conta ainda não é ADM. No Realtime Database, crie admins / ${uid} com o valor true e entre de novo.`;
+  if (/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m)) return "E-mail ou senha errados.";
+  if (/TOO_MANY/.test(m)) return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+  if (/USER_DISABLED/.test(m)) return "Esta conta foi desativada no Firebase.";
+  if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(m)) return "Ative o login por E-mail/senha em Authentication, no Firebase.";
+  if (/TOKEN|USER_NOT_FOUND/.test(m)) return "Sua sessão acabou. Entre de novo.";
+  return "Não consegui conectar. Confira a internet e tente de novo.";
+};
+const tela = (dentro, aviso = "") => { $("login").hidden = dentro; $("painel").hidden = !dentro; $("aviso").textContent = aviso; clearInterval(timer); };
+const fatal = e => /SEM_PERMISSAO|TOKEN|USER_|CREDENTIAL/.test(e.message);
+
+const partidas = v => (v.todos || 0) + (v.duelo || 0) + (v.testa || 0);
+const barras = (el, itens) => {
+  const m = Math.max(1, ...itens.map(x => x[1]));
+  $(el).innerHTML = itens.map(([t, v]) => `<div class="bar"><span>${t}</span><span>${n(v)}</span><i style="--w:${v / m * 100}%"></i></div>`).join("");
+};
+const desenhar = () => {
+  const hoje = diaDe(agora()), lista = [];
+  for (let i = 29; i >= 0; i--) {
+    const dia = diaDe(agora() - i * DIA), vs = Object.values(visitas[dia] || {});
+    lista.push({ dia, p: vs.length, a: vs.reduce((s, v) => s + (v.aberturas || 0), 0), j: vs.reduce((s, v) => s + partidas(v), 0) });
+  }
+  const h = lista[29], ontem = lista[28];
+  // Cada aparelho avisa a cada 1 minuto; 2,5 minutos dá folga para internet ruim. Olha ontem também, por causa da meia-noite.
+  const on = new Set();
+  for (const d of [ontem.dia, hoje]) for (const [id, v] of Object.entries(visitas[d] || {})) if (agora() - v.ultimo < 150000) on.add(id);
+  const primeiras = Object.values(pessoas), novas = primeiras.filter(t => diaDe(t) === hoje).length;
+  $("nums").innerHTML = [["Online agora", on.size, "com o jogo aberto"], ["Pessoas hoje", h.p, `ontem: ${n(ontem.p)}`],
+    ["Partidas hoje", h.j, `ontem: ${n(ontem.j)}`], ["Total geral", primeiras.length, `novas hoje: ${n(novas)}`]]
+    .map(([t, v, s]) => `<div class="card"><span>${t}</span><b>${n(v)}</b><small>${s}</small></div>`).join("");
+
+  const max = Math.max(2, ...lista.map(x => x.p)), frase = x => `${curto(x.dia)}: ${n(x.p)} ${x.p === 1 ? "pessoa" : "pessoas"}, ${n(x.j)} ${x.j === 1 ? "partida" : "partidas"}`;
+  $("dias").innerHTML = `<span id="topo" class="mut">${n(max)}</span><div class="plot">${lista.map((x, i) => `<button type="button" data-i="${i}" aria-label="${frase(x)}"><i style="--h:${x.p / max * 100}%"></i></button>`).join("")}</div>
+<div class="eixo"><span>${curto(lista[0].dia)}</span><span>${curto(lista[15].dia)}</span><span>hoje</span></div>`;
+  $("dica").textContent = frase(h);
+  for (const ev of ["pointerover", "focusin"]) $("dias").querySelector(".plot").addEventListener(ev, e => { const b = e.target.closest("button"); if (b) $("dica").textContent = frase(lista[b.dataset.i]) });
+  $("tab").innerHTML = [...lista].reverse().map(x => `<tr><td>${curto(x.dia)}</td><td>${n(x.p)}</td><td>${n(x.a)}</td><td>${n(x.j)}</td></tr>`).join("");
+
+  const soma = { todos: 0, duelo: 0, testa: 0 }, tipo = { android: new Set(), iphone: new Set(), computador: new Set(), app: new Set() };
+  for (const { dia } of lista) for (const [id, v] of Object.entries(visitas[dia] || {})) {
+    for (const k in soma) soma[k] += v[k] || 0;
+    (v.origem === "app" ? tipo.app : tipo[v.aparelho])?.add(id);
+  }
+  barras("modos", [["Na mesa: Todos", soma.todos], ["Na mesa: Duelo", soma.duelo], ["Na testa", soma.testa]].sort((a, b) => b[1] - a[1]));
+  barras("onde", [["Site no Android", tipo.android.size], ["Site no iPhone ou iPad", tipo.iphone.size], ["Site no computador", tipo.computador.size], ["App Android (APK)", tipo.app.size]].sort((a, b) => b[1] - a[1]));
+  $("hora").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+};
+// Ao abrir, baixa 30 dias. Depois, a cada 30 segundos, só ontem e hoje, para gastar pouco do plano grátis.
+const buscar = async tudo => {
+  const de = diaDe(agora() - (tudo ? 29 : 1) * DIA);
+  const [v, p] = await Promise.all([pegar("visitas", `&orderBy="$key"&startAt="${de}"`), tudo ? pegar("pessoas") : pessoas]);
+  Object.assign(visitas, v); pessoas = p;
+  if (!tudo) for (const d of Object.values(v)) for (const id in d) pessoas[id] ??= d[id].ultimo;
+  desenhar();
+};
+const atualizar = async tudo => {
+  try { await buscar(tudo) } catch (e) { if (fatal(e)) { guardar(""); tela(false, erro(e)) } else $("hora").textContent = erro(e) }
+};
+const abrir = async () => {
+  await buscar(true); tela(true);
+  timer = setInterval(() => document.hidden || atualizar(false), 30000);
+};
+
+$("login").onsubmit = async e => {
+  e.preventDefault(); $("entrar").disabled = true; $("aviso").textContent = "Entrando...";
+  try {
+    const j = await conta("signInWithPassword", { email: $("email").value.trim(), password: $("senha").value, returnSecureToken: true });
+    sessao(j.idToken, j.refreshToken, +j.expiresIn); await abrir(); $("senha").value = "";
+  } catch (x) { if (fatal(x)) guardar(""); $("aviso").textContent = erro(x) }
+  $("entrar").disabled = false;
+};
+$("esqueci").onclick = async () => {
+  if (!$("email").reportValidity()) return;
+  try { await conta("sendOobCode", { requestType: "PASSWORD_RESET", email: $("email").value.trim() }); $("aviso").textContent = "Se este e-mail tiver conta, o link para trocar a senha chega em alguns minutos." }
+  catch (x) { $("aviso").textContent = erro(x) }
+};
+$("sair").onclick = () => { guardar(""); token = ""; vence = 0; visitas = {}; pessoas = {}; tela(false) };
+$("atualizar").onclick = () => atualizar(true);
+
+if (!F.apiKey || !F.databaseURL) { tela(false, "Falta ligar o Firebase: preencha o arquivo firebase-config.js."); $("entrar").disabled = $("esqueci").disabled = true }
+else if (ler()) renovar().then(abrir).catch(e => { if (fatal(e)) guardar(""); tela(false, erro(e)) });
+else tela(false);
+}
+</script>
+</body>
+</html>

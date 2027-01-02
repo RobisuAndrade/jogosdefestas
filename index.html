@@ -270,7 +270,7 @@ got:b=>{const i=+b.dataset.x,k=S.got.indexOf(i);if(k<0){S.got.push(i);buzz(80)}e
 tclose:()=>{S.got.forEach((i,k)=>S.score[i]+=S.teams.length-k);S.tw=[];S.got=[];S.rnd++;go("tpick")},
 add:()=>{S.teams.push("Jogador "+(S.teams.length+1));S.score=[];S.queue=[];draw()},
 del:b=>{S.teams.splice(+b.dataset.x,1);S.score=[];S.queue=[];draw()},
-new:()=>{S.teams=S.teams.map((t,i)=>t.trim()||"Jogador "+(i+1));S.score=S.teams.map(()=>0);S.queue=Array.from({length:(S.rounds||1)*S.teams.length},(_,i)=>i%S.teams.length);S.pos=0;S.tie=false;S.done={};S.pair=[0,1];S.live=true;S.tw=[];S.got=[];S.rnd=0;go(S.mode===2?"tpick":S.mode?"pair":TILT&&!byTouch&&!alive()?"sensor":"turn");if(S.v==="sensor"&&!needAsk)ask()},
+new:()=>{S.teams=S.teams.map((t,i)=>t.trim()||"Jogador "+(i+1));S.score=S.teams.map(()=>0);S.queue=Array.from({length:(S.rounds||1)*S.teams.length},(_,i)=>i%S.teams.length);S.pos=0;S.tie=false;S.done={};S.pair=[0,1];S.live=true;S.tw=[];S.got=[];S.rnd=0;window.contaPartida?.(S.mode);go(S.mode===2?"tpick":S.mode?"pair":TILT&&!byTouch&&!alive()?"sensor":"turn");if(S.v==="sensor"&&!needAsk)ask()},
 sensor:()=>{got={};asked=0;byTouch=false;go("sensor");if(!needAsk||alive())ask()},ask:async()=>{if(alive())return go("turn");await ask();if(S.v==="sensor")sense()},touch:()=>{byTouch=true;go("turn")},
 cont:()=>go(S.mode===2?(!S.tw.length?"tpick":S.gi<S.teams.length?"check":"table"):S.mode?"pair":"turn"),home:()=>{S.open=false;go("home")},play:b=>play(+b.dataset.x),
 flip:b=>{const x=S.log[+b.dataset.x];x[1]=x[1]?0:1;draw()},
@@ -308,5 +308,7 @@ draw();
 document.fonts?.ready.then(fit);
 }
 </script>
+<script src="firebase-config.js"></script>
+<script src="acessos.js"></script>
 </body>
 </html>

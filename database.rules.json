@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "visitas": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$dia": {
+        ".validate": "$dia.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+        "$id": {
+          ".write": "newData.exists()",
+          ".validate": "$id.matches(/^[a-f0-9]{32}$/) && newData.hasChildren(['ultimo', 'origem', 'aparelho'])",
+          "ultimo": { ".validate": "newData.val() === now" },
+          "origem": { ".validate": "newData.val() === 'site' || newData.val() === 'app'" },
+          "aparelho": { ".validate": "newData.val() === 'android' || newData.val() === 'iphone' || newData.val() === 'computador'" },
+          "aberturas": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() || newData.val() === data.val() + 1 : newData.val() === 1)" },
+          "todos": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() || newData.val() === data.val() + 1 : newData.val() === 1)" },
+          "duelo": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() || newData.val() === data.val() + 1 : newData.val() === 1)" },
+          "testa": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() || newData.val() === data.val() + 1 : newData.val() === 1)" },
+          "$outro": { ".validate": false }
+        }
+      }
+    },
+    "pessoas": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "$id.matches(/^[a-f0-9]{32}$/) && newData.val() === now"
+      }
+    }
+  }
+}
