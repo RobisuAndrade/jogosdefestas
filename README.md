@@ -13,7 +13,16 @@ Na tela inicial, escolha a versão:
 
 O sensor só funciona em página com HTTPS (como o link publicado). No iPhone, é preciso tocar em "Permitir". Sem sensor, dá para jogar tocando na tela.
 
-São 14 temas prontos, mais o "Tema da turma", com as palavras de vocês. Nomes e placar ficam salvos só no aparelho.
+São 14 temas prontos, mais o "Tema da turma", com as palavras de vocês. Nomes e placar ficam salvos só no aparelho. O site conta acessos de forma anônima.
+
+## Painel ADM
+
+Em `/adm`, só quem é ADM entra e vê online agora, pessoas e partidas por dia, modos mais jogados e aparelhos.
+
+- `firebase-config.js`: dados públicos do app Web do Firebase. Vazio, o jogo não conta acessos.
+- `acessos.js`: a contagem. Cada aparelho tem um código aleatório; nomes, placar e palavras não são enviados.
+- `database.rules.json`: regras do Realtime Database. Qualquer um conta acesso, só ADM lê.
+- Para virar ADM: crie o usuário em Authentication e, no Realtime Database, `admins / <UID do usuário>` com o valor `true`.
 
 ## Rodar no computador
 
